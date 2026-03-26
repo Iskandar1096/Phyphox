@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PhyPhox — Redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080c10;
+    --surface: #0e1318;
+    --card: #121920;
+    --border: #1e2d38;
+    --accent: #ff5c1a;
+    --accent2: #00d4aa;
+    --text: #e8f0f5;
+    --muted: #4a6070;
+    --dim: #2a3d4a;
+    --glow: rgba(255, 92, 26, 0.15);
+    --glow2: rgba(0, 212, 170, 0.1);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: #040608;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,92,26,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,92,26,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .phone-frame {
+    width: 390px;
+    min-height: 100vh;
+    margin: 0 auto;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 0 60px rgba(0,0,0,0.8);
+  }
+
+  @media (max-width: 390px) {
+    .phone-frame { width: 100%; }
+  }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px 8px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+  .status-right { display: flex; gap: 6px; align-items: center; }
+
+  /* Header */
+  .header {
+    padding: 8px 20px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: rgba(8, 12, 16, 0.95);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+  }
+
+  .logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    box-shadow: 0 0 20px var(--glow), 0 0 40px rgba(255,92,26,0.08);
+  }
+
+  .logo-text {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .logo-text span { color: var(--accent); }
+
+  .logo-sub {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .info-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .info-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Search */
+  .search-wrap {
+    padding: 14px 20px;
+  }
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+  .search-box:focus-within { border-color: var(--accent); }
+  .search-icon { color: var(--muted); font-size: 14px; }
+  .search-box input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    width: 100%;
+    letter-spacing: 0.02em;
+  }
+  .search-box input::placeholder { color: var(--muted); }
+
+  /* Content */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 30px;
+  }
+
+  /* Section */
+  .section {
+    margin-bottom: 6px;
+    animation: fadeUp 0.5s ease both;
+  }
+
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-header {
+    padding: 6px 16px;
+  }
+
+  .section-btn {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 58px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+  }
+
+  .section-btn:hover {
+    border-color: rgba(255,92,26,0.45);
+    background: #161f28;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+
+  .section.open .section-btn {
+    border-color: var(--accent);
+    background: rgba(255,92,26,0.07);
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    border-bottom-color: transparent;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .section.teal-section .section-btn:hover {
+    border-color: rgba(0,212,170,0.45);
+  }
+
+  .section.teal-section.open .section-btn {
+    border-color: var(--accent2);
+    background: rgba(0,212,170,0.07);
+    border-bottom-color: transparent;
+  }
+
+  .section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: rgba(255,92,26,0.12);
+    border: 1px solid rgba(255,92,26,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .section.teal-section .section-icon {
+    background: rgba(0,212,170,0.1);
+    border-color: rgba(0,212,170,0.2);
+  }
+
+  .section-btn:hover .section-icon {
+    box-shadow: 0 0 12px rgba(255,92,26,0.25);
+  }
+
+  .section.teal-section .section-btn:hover .section-icon {
+    box-shadow: 0 0 12px rgba(0,212,170,0.2);
+  }
+
+  .section-btn-body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .section-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    display: block;
+  }
+
+  .section-sublabel {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 2px;
+    display: block;
+  }
+
+  .section-count {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--accent);
+    background: rgba(255,92,26,0.1);
+    border: 1px solid rgba(255,92,26,0.2);
+    border-radius: 6px;
+    padding: 3px 8px;
+    flex-shrink: 0;
+  }
+
+  .section.teal-section .section-count {
+    color: var(--accent2);
+    background: rgba(0,212,170,0.08);
+    border-color: rgba(0,212,170,0.2);
+  }
+
+  .section-toggle {
+    font-size: 16px;
+    color: var(--muted);
+    transition: transform 0.3s ease, color 0.2s;
+    flex-shrink: 0;
+  }
+  .section.open .section-toggle { transform: rotate(90deg); color: var(--accent); }
+  .section.open.teal-section .section-toggle { color: var(--accent2); }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0 16px;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.4s cubic-bezier(0.4,0,0.2,1), opacity 0.3s ease;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-bottom-left-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+
+  .section.open .cards {
+    max-height: 2000px;
+    opacity: 1;
+    padding-bottom: 6px;
+  }
+
+  .section.open .cards { border-color: var(--accent); }
+  .section.teal-section.open .cards { border-color: var(--accent2); }
+
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 16px;
+    background: transparent;
+    border-radius: 0;
+    border: none;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .item:first-child { border-top: none; margin-top: 6px; }
+  .item:last-child { margin-bottom: 0; }
+
+  .item::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .item:hover {
+    border-color: rgba(255,92,26,0.3);
+    background: #161f28;
+    transform: translateX(2px);
+  }
+
+  .item:hover::before { opacity: 1; }
+
+  .item.teal::before { background: var(--accent2); }
+  .item.teal:hover { border-color: rgba(0,212,170,0.3); }
+
+  .item-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .item:hover .item-icon {
+    border-color: rgba(255,92,26,0.4);
+    box-shadow: 0 0 12px var(--glow);
+  }
+
+  .item.teal:hover .item-icon {
+    border-color: rgba(0,212,170,0.4);
+    box-shadow: 0 0 12px var(--glow2);
+  }
+
+  .item-body { flex: 1; min-width: 0; }
+
+  .item-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    letter-spacing: -0.01em;
+  }
+
+  .item-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .item-arrow {
+    color: var(--dim);
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: transform 0.2s, color 0.2s;
+  }
+
+  .item:hover .item-arrow {
+    transform: translateX(3px);
+    color: var(--accent);
+  }
+
+  .item.teal:hover .item-arrow { color: var(--accent2); }
+
+  /* Disabled item */
+  .item.disabled {
+    opacity: 0.4;
+    cursor: default;
+    pointer-events: none;
+  }
+
+  /* Featured card (large) */
+  .featured-card {
+    margin: 0 16px 3px;
+    padding: 18px;
+    background: linear-gradient(135deg, #161f28 0%, #0e1318 100%);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .featured-card::after {
+    content: '';
+    position: absolute;
+    top: -30px;
+    right: -30px;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,92,26,0.12) 0%, transparent 70%);
+  }
+
+  .featured-card:hover {
+    border-color: rgba(255,92,26,0.4);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+  }
+
+  .featured-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .featured-tag::before {
+    content: '';
+    display: block;
+    width: 16px;
+    height: 1px;
+    background: var(--accent);
+  }
+
+  .featured-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+  .featured-desc {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Scrollbar */
+  .content::-webkit-scrollbar { width: 2px; }
+  .content::-webkit-scrollbar-track { background: transparent; }
+  .content::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Glow line */
+  .glow-separator {
+    height: 1px;
+    margin: 4px 16px 8px;
+    background: linear-gradient(90deg, transparent, rgba(255,92,26,0.2), transparent);
+  }
+</style>
+</head>
+<body>
+<div class="phone-frame">
+
+  <!-- Status bar -->
+  <div class="status-bar">
+    <span>08:21</span>
+    <div class="status-right">
+      <span>4G+</span>
+      <span>▲</span>
+      <span style="background:var(--text);color:var(--bg);border-radius:3px;padding:1px 5px;font-weight:500;">85</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-wrap">
+      <div class="logo-icon">⚗️</div>
+      <div>
+        <div class="logo-text">phy<span>phox</span></div>
+        <div class="logo-sub">physical phone experiments</div>
+      </div>
+    </div>
+    <div class="info-btn">ⓘ</div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input type="text" placeholder="Search experiment...">
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- Raw Sensors -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-icon">📡</span>
+        <div class="section-btn-body">
+          <span class="section-label">Raw Sensors</span>
+          <span class="section-sublabel">Direct hardware access</span>
+        </div>
+        <span class="section-count">07</span>
+        <span class="section-toggle">›</span>
+      </div>
+      <div class="cards">
+        <div class="item">
+          <div class="item-icon">🔄</div>
+          <div class="item-body">
+            <div class="item-name">Gyroscope (Rotation Rate)</div>
+            <div class="item-desc">Raw data from the gyroscope</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🌡️</div>
+          <div class="item-body">
+            <div class="item-name">Pressure</div>
+            <div class="item-desc">Raw data from the barometer</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🧲</div>
+          <div class="item-body">
+            <div class="item-name">Magnetometer</div>
+            <div class="item-desc">Raw data from the magnetometer</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item teal">
+          <div class="item-icon">🛰️</div>
+          <div class="item-body">
+            <div class="item-name">Location (GPS)</div>
+            <div class="item-desc">Approximate location via satellite navigation</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">💡</div>
+          <div class="item-body">
+            <div class="item-name">Light</div>
+            <div class="item-desc">Raw data from the light sensor</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">📐</div>
+          <div class="item-body">
+            <div class="item-name">Acceleration (without g)</div>
+            <div class="item-desc">Linear accelerometer data</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">📊</div>
+          <div class="item-body">
+            <div class="item-name">Acceleration with g</div>
+            <div class="item-desc">Raw data from the accelerometer</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-separator"></div>
+
+    <!-- Camera -->
+    <div class="section teal-section">
+      <div class="section-header">
+        <span class="section-icon">📷</span>
+        <div class="section-btn-body">
+          <span class="section-label">Camera</span>
+          <span class="section-sublabel">Visual light experiments</span>
+        </div>
+        <span class="section-count">05</span>
+        <span class="section-toggle">›</span>
+      </div>
+      <div class="cards">
+        <div class="item teal">
+          <div class="item-icon">☀️</div>
+          <div class="item-body">
+            <div class="item-name">Brightness (Luminance)</div>
+            <div class="item-desc">Measure the luminance through your camera</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item teal">
+          <div class="item-icon">📈</div>
+          <div class="item-body">
+            <div class="item-name">Camera Spectrum: Brightness</div>
+            <div class="item-desc">Frequency spectrum of changing brightness</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item teal">
+          <div class="item-icon">⏱️</div>
+          <div class="item-body">
+            <div class="item-name">Camera Stopwatch: Brightness</div>
+            <div class="item-desc">Time between brightness changes</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item teal">
+          <div class="item-icon">🎨</div>
+          <div class="item-body">
+            <div class="item-name">Camera Stopwatch: Color</div>
+            <div class="item-desc">Time between color changes</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item teal">
+          <div class="item-icon">🌈</div>
+          <div class="item-body">
+            <div class="item-name">Color (Hue Saturation Value)</div>
+            <div class="item-desc">Determine color using the HSV model</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-separator"></div>
+
+    <!-- Acoustics -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-icon">🎙️</span>
+        <div class="section-btn-body">
+          <span class="section-label">Acoustics</span>
+          <span class="section-sublabel">Sound & frequency analysis</span>
+        </div>
+        <span class="section-count">08</span>
+        <span class="section-toggle">›</span>
+      </div>
+      <div class="cards">
+        <div class="item">
+          <div class="item-icon">🎵</div>
+          <div class="item-body">
+            <div class="item-name">Audio Scope</div>
+            <div class="item-desc">Display recorded audio data</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">📢</div>
+          <div class="item-body">
+            <div class="item-name">Sound Amplitude</div>
+            <div class="item-desc">Get the amplitude of sounds</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🎛️</div>
+          <div class="item-body">
+            <div class="item-name">Tone Generator</div>
+            <div class="item-desc">Generate a tone of a specific frequency</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🌊</div>
+          <div class="item-body">
+            <div class="item-name">Audio Autocorrelation</div>
+            <div class="item-desc">Measure the frequency of a single tone</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">📉</div>
+          <div class="item-body">
+            <div class="item-name">Audio Spectrum</div>
+            <div class="item-desc">Display the frequency spectrum of audio</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">⏰</div>
+          <div class="item-body">
+            <div class="item-name">Frequency History</div>
+            <div class="item-desc">Measure frequency change over time</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🔊</div>
+          <div class="item-body">
+            <div class="item-name">Sonar</div>
+            <div class="item-desc">Measure distances via echo and speed of sound</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">〰️</div>
+          <div class="item-body">
+            <div class="item-name">Doppler Effect</div>
+            <div class="item-desc">Detect small frequency shifts from motion</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-separator"></div>
+
+    <!-- Mechanics -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-icon">⚙️</span>
+        <div class="section-btn-body">
+          <span class="section-label">Mechanics</span>
+          <span class="section-sublabel">Motion & force experiments</span>
+        </div>
+        <span class="section-count">05</span>
+        <span class="section-toggle">›</span>
+      </div>
+      <div class="cards">
+        <div class="item">
+          <div class="item-icon">⚡</div>
+          <div class="item-body">
+            <div class="item-name">(In)elastic Collision</div>
+            <div class="item-desc">Energy loss during ball collisions</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🕐</div>
+          <div class="item-body">
+            <div class="item-name">Pendulum</div>
+            <div class="item-desc">Determine g = 9.81 m/s² via pendulum</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🌀</div>
+          <div class="item-body">
+            <div class="item-name">Springs</div>
+            <div class="item-desc">Frequency and period of a spring oscillator</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">📱</div>
+          <div class="item-body">
+            <div class="item-name">Roll</div>
+            <div class="item-desc">Place phone in a roll and determine its speed</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🔵</div>
+          <div class="item-body">
+            <div class="item-name">Centripetal Acceleration</div>
+            <div class="item-desc">Acceleration as a function of angular velocity</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-separator"></div>
+
+    <!-- Timers -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-icon">⏱️</span>
+        <div class="section-btn-body">
+          <span class="section-label">Timers</span>
+          <span class="section-sublabel">Precision time measurement</span>
+        </div>
+        <span class="section-count">04</span>
+        <span class="section-toggle">›</span>
+      </div>
+      <div class="cards">
+        <div class="item">
+          <div class="item-icon">🎤</div>
+          <div class="item-body">
+            <div class="item-name">Acoustic Stopwatch</div>
+            <div class="item-desc">Time between two acoustic events</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">👋</div>
+          <div class="item-body">
+            <div class="item-name">Proximity Stopwatch</div>
+            <div class="item-desc">Measure time with the proximity sensor</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item teal">
+          <div class="item-icon">🔦</div>
+          <div class="item-body">
+            <div class="item-name">Optical Stopwatch</div>
+            <div class="item-desc">Time intervals via the light sensor</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🏃</div>
+          <div class="item-body">
+            <div class="item-name">Motion Stopwatch</div>
+            <div class="item-desc">Time between two motion events</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-separator"></div>
+
+    <!-- Tools -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-icon">🔧</span>
+        <div class="section-btn-body">
+          <span class="section-label">Tools</span>
+          <span class="section-sublabel">Utility instruments</span>
+        </div>
+        <span class="section-count">01</span>
+        <span class="section-toggle">›</span>
+      </div>
+      <div class="cards">
+        <div class="item">
+          <div class="item-icon">📏</div>
+          <div class="item-body">
+            <div class="item-name">Depth Sensor (LiDAR/ToF)</div>
+            <div class="item-desc">Measure distances with the depth sensor</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-separator"></div>
+
+    <!-- Everyday life -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-icon">🏙️</span>
+        <div class="section-btn-body">
+          <span class="section-label">Everyday Life</span>
+          <span class="section-sublabel">Real-world applications</span>
+        </div>
+        <span class="section-count">02</span>
+        <span class="section-toggle">›</span>
+      </div>
+      <div class="cards">
+        <div class="item">
+          <div class="item-icon">👏</div>
+          <div class="item-body">
+            <div class="item-name">Applause Meter</div>
+            <div class="item-desc">Score by length and amplitude of applause</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">🛗</div>
+          <div class="item-body">
+            <div class="item-name">Elevator</div>
+            <div class="item-desc">Determine elevator speed via barometer</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="glow-separator"></div>
+
+    <!-- Contribute -->
+    <div class="section">
+      <div class="section-header">
+        <span class="section-icon" style="background:rgba(42,61,74,0.5);border-color:var(--border)">🤝</span>
+        <div class="section-btn-body">
+          <span class="section-label" style="color:var(--muted)">Contribute</span>
+          <span class="section-sublabel">Help improve phyphox</span>
+        </div>
+        <span class="section-count" style="color:var(--dim);background:transparent;border-color:var(--border)">02</span>
+        <span class="section-toggle" style="color:var(--dim)">›</span>
+      </div>
+      <div class="cards">
+        <div class="item">
+          <div class="item-icon">🤝</div>
+          <div class="item-body">
+            <div class="item-name">Other Ways to Contribute</div>
+            <div class="item-desc">phyphox.org/contribute</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+        <div class="item">
+          <div class="item-icon">📤</div>
+          <div class="item-body">
+            <div class="item-name">Submit Sensor Data</div>
+            <div class="item-desc">Share sensor info at phyphox.org</div>
+          </div>
+          <span class="item-arrow">›</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+
+
+</div>
+
+<script>
+  // Wrap each section-header content in a .section-btn button
+  document.querySelectorAll('.section-header').forEach(header => {
+    const btn = document.createElement('button');
+    btn.className = 'section-btn';
+    while (header.firstChild) btn.appendChild(header.firstChild);
+    header.appendChild(btn);
+
+    btn.addEventListener('click', function() {
+      const section = this.closest('.section');
+      const isOpen = section.classList.contains('open');
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('open'));
+      if (!isOpen) section.classList.add('open');
+    });
+  });
+
+  // Item tap ripple effect
+  document.querySelectorAll('.item').forEach(el => {
+    el.addEventListener('click', function(e) {
+      const rect = this.getBoundingClientRect();
+      const ripple = document.createElement('div');
+      ripple.style.cssText = `
+        position:absolute;
+        border-radius:50%;
+        background:rgba(255,92,26,0.15);
+        width:10px;height:10px;
+        left:${e.clientX-rect.left-5}px;
+        top:${e.clientY-rect.top-5}px;
+        transform:scale(0);
+        animation:ripple 0.5s ease-out forwards;
+        pointer-events:none;
+      `;
+      this.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 600);
+    });
+  });
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes ripple { to { transform: scale(30); opacity: 0; } }`;
+  document.head.appendChild(style);
+
+  // Search filter
+  const searchInput = document.querySelector('input');
+  searchInput.addEventListener('input', function() {
+    const q = this.value.toLowerCase();
+    document.querySelectorAll('.section').forEach(section => {
+      const items = section.querySelectorAll('.item');
+      let anyVisible = false;
+      items.forEach(item => {
+        const name = item.querySelector('.item-name')?.textContent.toLowerCase() || '';
+        const desc = item.querySelector('.item-desc')?.textContent.toLowerCase() || '';
+        const match = !q || name.includes(q) || desc.includes(q);
+        item.style.display = match ? 'flex' : 'none';
+        if (match) anyVisible = true;
+      });
+      section.style.display = anyVisible ? '' : 'none';
+      if (q && anyVisible) section.classList.add('open');
+      else if (!q) section.classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
